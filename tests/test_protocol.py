@@ -79,7 +79,23 @@ def test_unit_cycle_and_weight_stays_grams():
 
 def test_tare_from_app_is_marked_app():
     _, evs = events("tare-app.log")
-    assert [e.data for e in evs if e.type == "tare"] == [{"source": "app"}]
+    assert [e.data for e in evs if e.type == "tare"] == [{"source": "app", "held_grams": 170}]
+
+
+def test_a_tare_carries_the_live_weight_the_scale_showed_before_it():
+    # The scale sends the tare frame before its zero frames: the live weight just before it is
+    # what the new zero holds, relative to the previous one (ADHDT1 SIDE-324).
+    _, evs = events("dump-1318.log")
+    assert [e.data["held_grams"] for e in evs if e.type == "tare"] == [55, 101, 9]
+
+
+def test_a_tare_before_any_weight_frame_holds_an_unknown_weight():
+    state = protocol.ScaleState()
+    tare = protocol.parse(bytes.fromhex("55aa1700010118"))
+    assert [e.data for e in state.feed(tare)] == [{"source": "scale", "held_grams": None}]
+    state.feed(protocol.parse(bytes.fromhex("55aa14000400000044 5b".replace(" ", ""))))
+    state.disconnected()
+    assert [e.data for e in state.feed(tare)] == [{"source": "scale", "held_grams": None}]
 
 
 def test_repeated_stable_frames_are_one_weighing():
