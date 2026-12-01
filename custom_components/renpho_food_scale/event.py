@@ -20,7 +20,10 @@ async def async_setup_entry(
 
 
 class ScaleActivityEvent(ScaleEntity, EventEntity):
-    """weighed {grams} · tare {source: scale|app} · unit_changed {unit} · power_off."""
+    """weighed {grams} · tare {source: scale|app, held_grams} · unit_changed {unit} · power_off.
+
+    held_grams: the live weight just before the tare (what the new zero holds), or None.
+    """
 
     _attr_event_types = ["weighed", "tare", "unit_changed", "power_off"]
     _needs_connection = False

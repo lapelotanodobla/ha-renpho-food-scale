@@ -108,7 +108,9 @@ class ScaleState:
                 return []
             source = "app" if self._tare_from_app else "scale"
             self._tare_from_app = False
-            return [ScaleEvent("tare", {"source": source})]
+            # The scale sends the tare before its zero frames: the live weight now is what the new
+            # zero holds more than the old one (None: no weight frame yet on this connection).
+            return [ScaleEvent("tare", {"source": source, "held_grams": self.live_grams})]
         if cmd == Cmd.UNIT and p and p[0] != FROM_APP:
             unit = UNITS.get(p[0])
             if unit and unit != self.unit:
